@@ -156,20 +156,14 @@ exports.forgotPassword = async (req, res) => {
       return res.status(403).json({ success: false, message: 'Password reset is not authorized for this account number.' });
     }
 
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    const otp = process.env.DEFAULT_OTP || '123456';
     account.otp = otp;
     account.otpExpires = Date.now() + 10 * 60 * 1000; // 10 mins
     await account.save();
 
-    await sendPaymentReminder(account.whatsappNumber, {
-      templateName: 'otp',
-      variables: { 1: otp },
-      buttons: [{ type: 'button', sub_type: 'url', text: otp }]
-    });
-
     res.json({ 
       success: true, 
-      message: 'Reset OTP sent to your WhatsApp',
+      message: 'Please enter default OTP to reset password',
       whatsappNumber: account.whatsappNumber 
     });
   } catch (err) {
@@ -246,17 +240,12 @@ exports.requestOtp = async (req, res) => {
     
     if (!account) return res.status(404).json({ success: false, message: 'Account not found' });
 
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    const otp = process.env.DEFAULT_OTP || '123456';
     account.otp = otp;
     account.otpExpires = Date.now() + 10 * 60 * 1000;
     await account.save();
 
-    await sendPaymentReminder(whatsappNumber, { 
-      templateName: 'otp',
-      variables: { 1: otp },
-      buttons: [{ type: 'button', sub_type: 'url', text: otp }]
-    });
-    res.json({ success: true, message: 'OTP sent' });
+    res.json({ success: true, message: 'Please enter default OTP' });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
