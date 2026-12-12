@@ -62,23 +62,17 @@ exports.login = async (req, res) => {
     const isMatch = await account.comparePassword(password);
     if (!isMatch) return res.status(401).json({ success: false, message: 'Invalid credentials' });
 
-    // Step 2: Trigger OTP for Rider
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    // Step 2: Use default OTP for Rider (WhatsApp OTP sending disabled for now)
+    const otp = process.env.DEFAULT_OTP || '123456';
     account.otp = otp;
     account.otpExpires = Date.now() + 10 * 60 * 1000; // 10 mins
     await account.save();
-
-    await sendPaymentReminder(account.whatsappNumber, {
-      templateName: 'otp',
-      variables: { 1: otp },
-      buttons: [{ type: 'button', sub_type: 'url', text: otp }]
-    });
 
     res.json({
       success: true,
       otp_required: true,
       whatsappNumber: account.whatsappNumber,
-      message: 'Credentials valid. OTP sent to registered WhatsApp.'
+      message: 'Credentials valid. Please enter default OTP.'
     });
 
   } catch (err) {
