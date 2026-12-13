@@ -116,7 +116,12 @@ async function startServer() {
     await prisma.$connect();
     console.log('Connected to PostgreSQL Database successfully.');
 
-    startWeeklyBilling();
+    if (process.env.ENABLE_RENTAL_JOBS === 'true') {
+      startWeeklyBilling();
+      console.log('Rental background jobs enabled.');
+    } else {
+      console.log('Rental background jobs disabled (set ENABLE_RENTAL_JOBS=true to re-enable).');
+    }
 
     app.listen(PORT, () => {
       console.log(`Ride For You Backend listening on http://localhost:${PORT}`);
