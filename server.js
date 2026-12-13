@@ -16,8 +16,13 @@ const app = express();
 // Database & Scheduler
 connectDB().then(() => {
   seedAdmin(); // Auto-seed on startup
-  initAutomatedReminders(); // Start Auto-Reminders & Recovery tracking
-  initDailyJobs(); // Start background daily status reset jobs
+  if (process.env.ENABLE_RENTAL_JOBS === 'true') {
+    initAutomatedReminders(); // Start Auto-Reminders & Recovery tracking
+    initDailyJobs(); // Start background daily status reset jobs
+    console.log('Rental background jobs enabled.');
+  } else {
+    console.log('Rental background jobs disabled (set ENABLE_RENTAL_JOBS=true to re-enable).');
+  }
 });
 
 // Middleware
